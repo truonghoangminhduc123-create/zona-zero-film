@@ -195,9 +195,11 @@ export function updateCharacter(char: CharacterRig, dt: number, time: number) {
     hipRy = 0,
     hipRz = 0;
   let spineRx = 0,
-    spineRy = 0;
+    spineRy = 0,
+    spineRz = 0;
   let chestRx = 0,
-    chestRy = 0;
+    chestRy = 0,
+    chestRz = 0;
   let headRx = 0,
     headRy = a.headLeadYaw || 0,
     headRz = 0;
@@ -421,18 +423,44 @@ export function updateCharacter(char: CharacterRig, dt: number, time: number) {
     }
   }
 
+  // ---- Organic secondary motion layer (applies on top of every pose) ----
+  const seedB = seed * 1.73;
+  const breathWave = Math.sin(time * 1.75 + seedB);
+  if (st !== 'FALL' && st !== 'ZOMBIE_FROZEN') {
+    // Slow weight shifts through the spine + gentle ribcage breathing
+    spineRz += Math.sin(time * 0.9 + seedB) * 0.022;
+    chestRz += Math.sin(time * 1.2 + seedB * 0.6) * 0.016;
+    chestRx += breathWave * 0.012;
+    lArmZ += 0.025 + breathWave * 0.012;
+    rArmZ -= 0.025 + breathWave * 0.012;
+    // Arms lag a touch behind the torso (follow-through)
+    lArmX += Math.sin(time * 1.65 + seedB + 0.5) * 0.018;
+    rArmX += Math.sin(time * 1.65 + seedB + 0.9) * 0.018;
+  }
+  if (st === 'WALK' || st === 'RUN' || st === 'ZOMBIE_WALK' || st === 'ZOMBIE_RUN') {
+    // Stride-locked head stabilisation and shoulder counter-sway
+    const p2 = a.cyclePhase;
+    headRx += Math.sin(p2 * 2) * 0.022;
+    chestRz += Math.cos(p2) * 0.03;
+  }
+
   const tracked = computeHeadTrack(char);
   if (a.lookTarget && st !== 'FALL' && st !== 'ZOMBIE_FROZEN') {
     headRy = tracked.headRy;
     headRx = tracked.headRx;
+  } else if (st !== 'FALL' && st !== 'ZOMBIE_FROZEN') {
+    // Natural eye/head micro-saccades when not locked on a target
+    headRy += Math.sin(time * 0.67 + seedB) * 0.035 + Math.sin(time * 1.9 + seedB * 2.2) * 0.008;
+    headRx += Math.sin(time * 0.53 + seedB * 0.4) * 0.015;
+    headRz += Math.sin(time * 0.81 + seedB * 1.3) * 0.012;
   }
 
   if (char.hips) {
     char.hips.position.y = damp(char.hips.position.y, hipY, lambda, dt);
     dampJoint(char.hips, hipRx, hipRy, hipRz, lambda, dt);
   }
-  dampJoint(char.spine, spineRx, spineRy, 0, lambda, dt);
-  dampJoint(char.chest, chestRx, chestRy, 0, lambda, dt);
+  dampJoint(char.spine, spineRx, spineRy, spineRz, lambda, dt);
+  dampJoint(char.chest, chestRx, chestRy, chestRz, lambda, dt);
   dampJoint(char.head, headRx, headRy, headRz, lambda, dt);
 
   dampJoint(char.legL.thigh, lThighX, 0, 0, lambda, dt);

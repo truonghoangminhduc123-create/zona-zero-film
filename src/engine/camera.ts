@@ -12,6 +12,8 @@ export class CinemaCamera {
   public smoothPos = 4.5;
   public smoothLook = 5.5;
   public focusDist = 6.0;
+  public roll = 0;
+  public targetRoll = 0;
 
   constructor() {
     this.camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 240);
@@ -28,7 +30,14 @@ export class CinemaCamera {
     this.camera.fov = fov;
     this.camera.updateProjectionMatrix();
     this.camera.position.copy(this.pos);
+    this.roll = 0;
+    this.targetRoll = 0;
     this.camera.lookAt(this.look);
+  }
+
+  /** Gentle cinematic dutch angle for dramatic beats (radians). */
+  setRoll(radians: number) {
+    this.targetRoll = radians;
   }
 
   glideTo(px: number, py: number, pz: number, lx: number, ly: number, lz: number, fov = 42, speed = 3.8) {
@@ -57,10 +66,13 @@ export class CinemaCamera {
       this.camera.updateProjectionMatrix();
     }
 
+    this.roll += (this.targetRoll - this.roll) * (1 - Math.exp(-3.2 * dt));
     this.camera.position.copy(this.pos);
     if (time > 0) {
-      this.camera.position.x += Math.sin(time * 0.95) * 0.014;
-      this.camera.position.y += Math.cos(time * 0.72) * 0.011;
+      // Organic handheld operator breathing (two layered frequencies so it never loops mechanically)
+      this.camera.position.x += Math.sin(time * 0.95) * 0.014 + Math.sin(time * 2.3 + 1.1) * 0.0045;
+      this.camera.position.y += Math.cos(time * 0.72) * 0.011 + Math.sin(time * 1.7 + 0.4) * 0.0038;
+      this.camera.position.z += Math.sin(time * 0.53 + 2.1) * 0.008;
     }
     if (this.shake > 0.002) {
       this.camera.position.x += (Math.random() - 0.5) * this.shake;
@@ -71,5 +83,14 @@ export class CinemaCamera {
     }
 
     this.camera.lookAt(this.look);
+    if (time > 0) {
+      const driftRoll = this.roll + Math.sin(time * 0.41) * 0.0045 + Math.sin(time * 0.77 + 1.3) * 0.0018;
+      this.camera.rotateZ(driftRoll);
+      // Subtle micro-pitch so the frame feels held by a human operator
+      this.camera.rotateX(Math.sin(time * 0.62 + 0.7) * 0.0016);
+      this.camera.rotateY(Math.sin(time * 0.48 + 2.4) * 0.0014);
+    } else if (Math.abs(this.roll) > 0.0001) {
+      this.camera.rotateZ(this.roll);
+    }
   }
 }

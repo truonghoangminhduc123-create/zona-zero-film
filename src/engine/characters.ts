@@ -21,7 +21,27 @@ function mat(
   const key = `${color}|${roughness}|${metalness}|${emissive}|${emissiveIntensity}`;
   const cached = _charMatCache.get(key);
   if (cached) return cached;
-  const m = new THREE.MeshStandardMaterial({ color, roughness, metalness, emissive, emissiveIntensity });
+  // Metals, leather & lacquered props get a thin physical clearcoat so they catch city lights like a real lens.
+  const m: THREE.MeshStandardMaterial =
+    metalness >= 0.35
+      ? new THREE.MeshPhysicalMaterial({
+          color,
+          roughness,
+          metalness,
+          emissive,
+          emissiveIntensity,
+          clearcoat: 0.55,
+          clearcoatRoughness: 0.22,
+          envMapIntensity: 1.25,
+        })
+      : new THREE.MeshStandardMaterial({
+          color,
+          roughness,
+          metalness,
+          emissive,
+          emissiveIntensity,
+          envMapIntensity: 0.72,
+        });
   _charMatCache.set(key, m);
   return m;
 }

@@ -8,6 +8,7 @@ import { EnvironmentManager } from './environments';
 import { formatDownloadStatus, formatScenePartsLoaded } from './loadingProgress';
 import { generatePlaylistCoversAsync } from './menuCovers';
 import { applyTextureAnisotropy, makeAOBlob, makeEnvMap } from './pbrMaterials';
+import { CinematicPostFX } from './postFx';
 import { detectRuntimeCapabilities, type RuntimeTier, selectGraphicsConfig } from './runtimeTier';
 import { findSceneAtTime, fmtTime } from './timelineUtils';
 import type { CastMap, DirectorContext, SceneDefinition } from './types';
@@ -154,6 +155,7 @@ export class FilmDirector implements DirectorContext {
   private scrubDebounceId: number | null = null;
   private afterDrawToken = 0;
   private resizeObserver: ResizeObserver | null = null;
+  private postFx: CinematicPostFX | null = null;
   private pmrem: THREE.PMREMGenerator | null = null;
   private envRT: THREE.WebGLRenderTarget | null = null;
   private envTex: THREE.CanvasTexture | null = null;
@@ -218,10 +220,10 @@ export class FilmDirector implements DirectorContext {
 
     this.renderer.setClearColor(0x000000, 1);
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMappingExposure = 1.32;
+    this.renderer.toneMappingExposure = 1.14;
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.needsUpdate = !this.isSoftwareGl;
 
@@ -235,11 +237,25 @@ export class FilmDirector implements DirectorContext {
     }
 
     this.scene = new THREE.Scene();
-    this.scene.environmentIntensity = 0.82;
+    this.scene.environmentIntensity = 0.95;
 
     this.cam = new CinemaCamera();
     this.audio = new SoundEngine();
     this.env = new EnvironmentManager(this.scene, gfx.shadowMapSize, true);
+
+    // Filmic post-processing chain (bloom, halation, grade, grain, vignette) on hardware WebGL.
+    if (this.runtimeTier === 'webgl' && !this.isSoftwareGl) {
+      try {
+        this.postFx = new CinematicPostFX(
+          this.renderer as unknown as THREE.WebGLRenderer,
+          this.scene,
+          this.cam.camera
+        );
+      } catch (err) {
+        console.warn('PostFX unavailable, using direct render:', err);
+        this.postFx = null;
+      }
+    }
     this.cast = {} as CastMap;
 
     const maxAniso =
@@ -461,6 +477,7 @@ export class FilmDirector implements DirectorContext {
       const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       this.renderer.setPixelRatio(dpr);
       this.renderer.setSize(w, h, false);
+      this.postFx?.setSize(w, h, dpr);
       this.cssRenderer.setSize(w, h);
       this.cam.camera.aspect = 16 / 9;
       this.cam.camera.updateProjectionMatrix();
@@ -1090,14 +1107,25 @@ export class FilmDirector implements DirectorContext {
     });
   }
 
-  private _renderFrame() {
+  private _renderFrame(time = performance.now() / 1000) {
     if (!this.isSoftwareGl) {
       this.shadowFrameCounter = (this.shadowFrameCounter + 1) & 3;
       if (this.shadowFrameCounter === 0) {
         this.renderer.shadowMap.needsUpdate = true;
       }
     }
-    this.renderer.render(this.scene, this.cam.camera);
+    if (this.postFx) {
+      try {
+        this.postFx.render(time);
+      } catch (err) {
+        console.warn('PostFX render failed, falling back to direct render:', err);
+        this.postFx.dispose();
+        this.postFx = null;
+        this.renderer.render(this.scene, this.cam.camera);
+      }
+    } else {
+      this.renderer.render(this.scene, this.cam.camera);
+    }
     if (this.env.currentId === 's1') {
       this.cssRenderer.render(this.scene, this.cam.camera);
     }
@@ -1212,6 +1240,8 @@ export class FilmDirector implements DirectorContext {
     this.cleanupListeners.forEach((fn) => fn());
     this.cleanupListeners = [];
     this.audio.dispose();
+    this.postFx?.dispose();
+    this.postFx = null;
     this.envRT?.dispose();
     this.pmrem?.dispose();
     this.envTex?.dispose();

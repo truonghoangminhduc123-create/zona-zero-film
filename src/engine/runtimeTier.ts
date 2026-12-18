@@ -42,14 +42,14 @@ export function selectGraphicsConfig(tier: RuntimeTier, isSoftwareGl: boolean) {
     return {
       useWebGPU: true,
       usePostProcessing: true,
-      shadowMapSize: 1024,
-      maxDpr: 1.25,
+      shadowMapSize: 2048,
+      maxDpr: 1.5,
     };
   }
   return {
     useWebGPU: false,
     usePostProcessing: false,
-    shadowMapSize: isSoftwareGl ? 384 : 768,
-    maxDpr: isSoftwareGl ? 0.5 : 1.0,
+    shadowMapSize: isSoftwareGl ? 384 : 1536,
+    maxDpr: isSoftwareGl ? 0.5 : 1.5,
   };
 }

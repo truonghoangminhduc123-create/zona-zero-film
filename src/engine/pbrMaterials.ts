@@ -955,7 +955,21 @@ const _carPaintCache = new Map<string, THREE.MeshStandardMaterial>();
 const _fabricMatCache = new Map<string, THREE.MeshStandardMaterial>();
 const _leatherMatCache = new Map<number, THREE.MeshStandardMaterial>();
 
-const PHYSICAL_LAB_TYPES = new Set<string>();
+// Physical material categories get clearcoat / sheen / IOR / reflectivity support.
+const PHYSICAL_LAB_TYPES = new Set<string>([
+  'glass',
+  'glass_mirror',
+  'asphalt',
+  'tile',
+  'metal_brushed',
+  'painted_steel',
+  'wood',
+  'foliage',
+  'leather',
+  'clay_skin',
+  'clay_fabric',
+  'clay_hair',
+]);
 
 function getSharedBrushed() {
   if (!_sharedBrushed) _sharedBrushed = makeBrushedMetalTextures(2, 2);
@@ -1030,17 +1044,24 @@ export function makeClayMaterial(
         ? PBR_MATERIAL_DEFS.clay_hair.params
         : PBR_MATERIAL_DEFS.clay_fabric.params;
 
-  const mat = new THREE.MeshStandardMaterial({
+  // Physical material unlocks soft cloth/skin sheen and a subtle polymer clearcoat for filmic highlights.
+  const mat = new THREE.MeshPhysicalMaterial({
     color: colorHex,
     roughness: baseDef.roughness,
     metalness: baseDef.metalness,
-    envMapIntensity: baseDef.envMapIntensity,
+    envMapIntensity: (baseDef.envMapIntensity ?? 0.35) * 1.35,
     normalScale: baseDef.normalScale,
+    sheen: kind === 'skin' ? 0.55 : kind === 'fabric' ? 0.7 : 0.4,
+    sheenRoughness: baseDef.sheenRoughness ?? 0.75,
+    sheenColor: new THREE.Color(kind === 'skin' ? 0xffd7c2 : kind === 'fabric' ? 0xbfd4ff : 0x8fa3c8),
+    clearcoat: kind === 'skin' ? 0.12 : kind === 'hair' ? 0.22 : 0.05,
+    clearcoatRoughness: kind === 'hair' ? 0.42 : 0.72,
+    ior: kind === 'skin' ? 1.4 : 1.45,
     ...(maps?.normalMap ? { normalMap: maps.normalMap } : {}),
     ...(maps?.roughnessMap ? { roughnessMap: maps.roughnessMap } : {}),
   });
-  _clayMatCache.set(key, mat);
-  return mat;
+  _clayMatCache.set(key, mat as unknown as THREE.MeshStandardMaterial);
+  return mat as unknown as THREE.MeshStandardMaterial;
 }
 
 export function makeCarPaintMaterial(
@@ -1051,14 +1072,17 @@ export function makeCarPaintMaterial(
   const key = `${colorHex}|${roughness}|${metalness}`;
   const cached = _carPaintCache.get(key);
   if (cached) return cached;
-  const mat = new THREE.MeshStandardMaterial({
+  // Glossy automotive clearcoat over metallic base paint.
+  const mat = new THREE.MeshPhysicalMaterial({
     color: colorHex,
     roughness: Math.max(0.14, roughness * 0.85),
     metalness,
-    envMapIntensity: 0.95,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    envMapIntensity: 1.35,
   });
-  _carPaintCache.set(key, mat);
-  return mat;
+  _carPaintCache.set(key, mat as unknown as THREE.MeshStandardMaterial);
+  return mat as unknown as THREE.MeshStandardMaterial;
 }
 
 export function makeFabricPhysicalMaterial(
@@ -1070,31 +1094,39 @@ export function makeFabricPhysicalMaterial(
   const cached = _fabricMatCache.get(key);
   if (cached) return cached;
   const f = getSharedFabric();
-  const mat = new THREE.MeshStandardMaterial({
+  const mat = new THREE.MeshPhysicalMaterial({
     color: colorHex,
     roughness,
     metalness: 0.0,
-    envMapIntensity: 0.34,
+    envMapIntensity: 0.44,
     normalScale: PBR_MATERIAL_DEFS.clay_fabric.params.normalScale,
     normalMap: f.normalMap,
     roughnessMap: f.roughnessMap,
+    sheen: 0.65,
+    sheenRoughness: 0.82,
+    sheenColor: new THREE.Color(0xc7d7ff),
     ...extra,
   });
-  _fabricMatCache.set(key, mat);
-  return mat;
+  _fabricMatCache.set(key, mat as unknown as THREE.MeshStandardMaterial);
+  return mat as unknown as THREE.MeshStandardMaterial;
 }
 
 export function makeLeatherPhysicalMaterial(colorHex: number): THREE.MeshStandardMaterial {
   const cached = _leatherMatCache.get(colorHex);
   if (cached) return cached;
-  const mat = new THREE.MeshStandardMaterial({
+  const mat = new THREE.MeshPhysicalMaterial({
     color: colorHex,
     roughness: 0.44,
     metalness: 0.06,
-    envMapIntensity: 0.55,
+    envMapIntensity: 0.75,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.4,
+    sheen: 0.3,
+    sheenRoughness: 0.6,
+    sheenColor: new THREE.Color(0xd6c4a8),
   });
-  _leatherMatCache.set(colorHex, mat);
-  return mat;
+  _leatherMatCache.set(colorHex, mat as unknown as THREE.MeshStandardMaterial);
+  return mat as unknown as THREE.MeshStandardMaterial;
 }
 
 export function makeSkyDome(topHex: string, midHex: string, botHex: string): THREE.Mesh {
