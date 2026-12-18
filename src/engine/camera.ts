@@ -19,7 +19,7 @@ export class CinemaCamera {
     this.camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 240);
   }
 
-  cutTo(px: number, py: number, pz: number, lx: number, ly: number, lz: number, fov = 42) {
+  cutTo(px: number, py: number, pz: number, lx: number, ly: number, lz: number, fov = 42, roll = 0) {
     this.pos.set(px, Math.max(0.35, py), pz);
     this.targetPos.copy(this.pos);
     this.look.set(lx, ly, lz);
@@ -30,14 +30,15 @@ export class CinemaCamera {
     this.camera.fov = fov;
     this.camera.updateProjectionMatrix();
     this.camera.position.copy(this.pos);
-    this.roll = 0;
-    this.targetRoll = 0;
+    this.roll = THREE.MathUtils.clamp(roll, -0.28, 0.28);
+    this.targetRoll = this.roll;
     this.camera.lookAt(this.look);
+    if (this.roll !== 0) this.camera.rotateZ(this.roll);
   }
 
-  /** Gentle cinematic dutch angle for dramatic beats (radians). */
+  /** Gentle cinematic dutch angle for dramatic beats (radians, max ±16°). */
   setRoll(radians: number) {
-    this.targetRoll = radians;
+    this.targetRoll = THREE.MathUtils.clamp(radians, -0.28, 0.28);
   }
 
   glideTo(px: number, py: number, pz: number, lx: number, ly: number, lz: number, fov = 42, speed = 3.8) {

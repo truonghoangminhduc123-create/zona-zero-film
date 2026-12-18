@@ -135,7 +135,8 @@ export const SCENES_P2: SceneDefinition[] = [
       ctx.env.props.s8Pipe.rotation.set(0, 0, 0);
       ctx.env.props.s8Door.position.x = 1.6;
 
-      ctx.cam.cutTo(2.4, 2.2, 2.0, 0, 1.2, 6.5, 45);
+      // Dutch angle for the skybridge set-piece (Scene 8 action beat)
+      ctx.cam.cutTo(2.4, 2.2, 2.0, 0, 1.2, 6.5, 45, 0.13);
     },
     onUpdate(ctx, t, dt) {
       const lt = t - 350;
@@ -165,6 +166,7 @@ export const SCENES_P2: SceneDefinition[] = [
           moveTowards(civ1, 0.4, 9.2, 'ZOMBIE_RUN', dt, step);
         }
         ctx.cam.glideTo(2.2, 2.0, -3.5, 0, 1.2, 3.0, 44, 3.0);
+        ctx.cam.setRoll(0.1);
       } else if (lt < 20) {
         // Metal plank fractures & sags, Nam's foot drops into gap ("hụt chân xuống")
         ctx.once('s8_creak', () => {
@@ -189,6 +191,7 @@ export const SCENES_P2: SceneDefinition[] = [
         moveTowards(z3, -0.5, 6.0, 'ZOMBIE_RUN', dt, step);
         moveTowards(civ1, 0.3, 6.8, 'ZOMBIE_RUN', dt, step);
         ctx.cam.glideTo(-1.8, 1.6, -0.8, 0.2, 0.9, 1.8, 38, 3.5);
+        ctx.cam.setRoll(-0.15);
       } else if (lt < 30) {
         // Minh pulls Nam up, Linh turns to trip z1 with steel pipe
         nam.root.position.y = THREE.MathUtils.lerp(nam.root.position.y, 0, dt * 8);
@@ -211,6 +214,7 @@ export const SCENES_P2: SceneDefinition[] = [
         moveTowards(z3, -0.4, 3.2, 'ZOMBIE_RUN', dt, step);
         moveTowards(civ1, 0.3, 4.2, 'ZOMBIE_RUN', dt, step);
         ctx.cam.glideTo(1.8, 1.5, -1.5, -0.2, 1.2, 1.6, 38, 4.0);
+        ctx.cam.setRoll(0.17);
       } else if (lt < 41) {
         // Survivors sprint past z = -9 onto Tower B safe landing, Hung covers with gunshots
         moveTowards(linh, 0.2, -11.5, 'RUN', dt, step);
@@ -240,6 +244,7 @@ export const SCENES_P2: SceneDefinition[] = [
         moveTowards(z3, -0.4, 0.5, 'ZOMBIE_RUN', dt, step);
         moveTowards(civ1, 0.3, 1.4, 'ZOMBIE_RUN', dt, step);
         ctx.cam.glideTo(-2.2, 1.8, -7.5, 0, 1.3, -2.5, 42, 3.5);
+        ctx.cam.setRoll(-0.13);
       } else {
         // ALL 4 SURVIVORS ARE SAFELY IN TOWER B!
         // The skybridge joint snaps, the bridge and pursuing zombies plummet into the abyss!
@@ -286,6 +291,7 @@ export const SCENES_P2: SceneDefinition[] = [
           );
         }
         ctx.cam.glideTo(0.2, 1.8, -8.5, 0, 1.2, -13.5, 44, 3.2);
+        ctx.cam.setRoll(lt > 45 ? 0.12 : 0.22);
       }
     },
   },
@@ -392,7 +398,8 @@ export const SCENES_P2: SceneDefinition[] = [
         ctx.env.props.s10GlassIntact.visible = true;
         ctx.env.props.s10GlassShattered.visible = false;
       }
-      ctx.cam.cutTo(-2.8, 1.9, 1.5, -0.5, 1.3, -3.2, 44);
+      // Dutch tilt for the Z-LAB glass breach (Scene 10 action beat)
+      ctx.cam.cutTo(-2.8, 1.9, 1.5, -0.5, 1.3, -3.2, 44, 0.07);
     },
     onUpdate(ctx, t, dt) {
       const lt = t - 450;
@@ -403,6 +410,7 @@ export const SCENES_P2: SceneDefinition[] = [
         setPose(linh, 'TABLET_USE', 'determined');
         setPose(minh, 'IDLE', 'determined', linh.root.position);
         ctx.cam.glideTo(0.8, 1.65, -0.8, -1.0, 1.3, -3.6, 36, 2.8);
+        ctx.cam.setRoll(0);
       } else if (lt < 24) {
         ctx.once('s10_decode', () => ctx.audio.phonePing());
         ctx.showPhoneAlert(
@@ -410,6 +418,7 @@ export const SCENES_P2: SceneDefinition[] = [
           'Đối tượng Z-00 có khả năng nhận thức và điều phối bầy nhiễm bằng sóng âm.'
         );
         ctx.cam.glideTo(-0.2, 1.6, -1.2, -1.2, 1.35, -3.8, 34, 3.0);
+        ctx.cam.setRoll(0.04);
       } else if (lt < 36) {
         ctx.once('s10_sonic', () => ctx.audio.sonicPulse());
         z00.root.visible = true;
@@ -421,12 +430,14 @@ export const SCENES_P2: SceneDefinition[] = [
         faceDirection(minh, z00.root.position.x, z00.root.position.z, dt);
         setPose(minh, 'IDLE', 'fear', z00.root.position);
         ctx.cam.glideTo(-1.2, 1.75, 0.5, 4.5, 1.55, -1.8, 38, 3.0);
+        ctx.cam.setRoll(0.09);
       } else if (lt < 40) {
         // z3 becomes agitated and charges directly toward the observation glass window at (3.35, -1.0)
         faceDirection(z3, 3.35, -1.0, dt);
         moveTowards(z3, 3.35, -1.0, 'ZOMBIE_RUN', dt, step);
         faceDirection(hung, z3.root.position.x, z3.root.position.z, dt);
         ctx.cam.glideTo(-0.4, 1.6, 0.4, 3.2, 1.8, -1.0, 38, 2.6);
+        ctx.cam.setRoll(0.15);
       } else if (lt < 41.5) {
         // z3 slams furiously with both hands against the reinforced glass window
         ctx.once('s10_glass_slam', () => {
@@ -437,6 +448,7 @@ export const SCENES_P2: SceneDefinition[] = [
         setPose(z3, 'PUSH_DOOR', 'zombie', hung.root.position);
         faceDirection(hung, z3.root.position.x, z3.root.position.z, dt);
         setPose(hung, 'CROWBAR_SWING', 'angry', z3.root.position);
+        ctx.cam.setRoll(0.2);
       } else if (lt < 44) {
         // z3 crashes violently through the glass window, exploding shards into the lab
         ctx.once('s10_glass_smash', () => {
@@ -454,6 +466,7 @@ export const SCENES_P2: SceneDefinition[] = [
         faceDirection(hung, z3.root.position.x, z3.root.position.z, dt);
         setPose(hung, 'CROWBAR_SWING', 'angry', z3.root.position);
         ctx.cam.glideTo(-1.6, 1.55, 1.0, 1.6, 1.3, -1.1, 40, 3.2);
+        ctx.cam.setRoll(0.23);
       } else if (lt < 48) {
         // Hung strikes z3 with heavy crowbar impact, dropping it onto the shattered shards
         ctx.once('s10_crowbar_hit', () => {
@@ -470,6 +483,7 @@ export const SCENES_P2: SceneDefinition[] = [
         moveTowards(nam, 0.5, -9.8, 'RUN', dt, step);
         moveTowards(minh, 0.0, -9.0, 'RUN', dt, step);
         ctx.cam.glideTo(1.6, 1.8, 0.8, -0.4, 1.3, -4.8, 42, 3.0);
+        ctx.cam.setRoll(0.14);
       } else {
         if (ctx.env.props.updateS10Glass) ctx.env.props.updateS10Glass(dt);
         setPose(z3, 'FALL', 'zombie');
@@ -478,6 +492,7 @@ export const SCENES_P2: SceneDefinition[] = [
         moveTowards(nam, 0.5, -10.6, 'RUN', dt, step);
         moveTowards(minh, 0.0, -10.0, 'RUN', dt, step);
         ctx.cam.glideTo(1.5, 1.7, 0.8, -0.5, 1.2, -4.5, 42, 3.0);
+        ctx.cam.setRoll(0.12);
       }
     },
   },
@@ -538,6 +553,7 @@ export const SCENES_P2: SceneDefinition[] = [
         setPose(hung, 'WOUNDED_ARM', 'sad', linh.root.position);
         setPose(linh, 'BANDAGE_ARM', 'sad', hung.root.position);
         ctx.cam.glideTo(0.85, 1.42, 2.05, -0.12, 1.15, 0.95, 34, 2.8);
+        ctx.cam.setRoll(-0.04);
       } else if (lt < 23) {
         // Hung stops the bandaging, hands the radio to Minh
         if (linh.props.gauzeRoll) linh.props.gauzeRoll.visible = false;
@@ -550,6 +566,7 @@ export const SCENES_P2: SceneDefinition[] = [
         moveTowards(nam, 1.3, 3.4, 'WALK', dt, step);
         moveTowards(hung, 0.0, -1.2, 'WALK', dt, step);
         ctx.cam.glideTo(2.2, 1.6, 5.2, 0, 1.25, 1.0, 40, 3.0);
+        ctx.cam.setRoll(0);
       } else if (lt < 36) {
         ctx.once('s11_lock', () => ctx.audio.doorSlam());
         ctx.env.props.s11Partition.position.x = THREE.MathUtils.lerp(
@@ -563,6 +580,7 @@ export const SCENES_P2: SceneDefinition[] = [
         moveTowards(z1, -0.6, -2.5, 'ZOMBIE_RUN', dt, step);
         moveTowards(z2, 0.6, -2.8, 'ZOMBIE_RUN', dt, step);
         ctx.cam.glideTo(-1.6, 1.55, 3.4, 0, 1.3, -1.0, 38, 3.2);
+        ctx.cam.setRoll(0.13);
       } else {
         ctx.once('s11_fire', () => {
           ctx.audio.firePurge();
@@ -581,6 +599,7 @@ export const SCENES_P2: SceneDefinition[] = [
           moveTowards(nam, 1.0, 7.0, 'WALK', dt, step);
         }
         ctx.cam.glideTo(0.8, 1.8, 5.8, 0, 1.3, -2.5, 44, 2.5);
+        ctx.cam.setRoll(lt > 42 ? 0.11 : 0.21);
       }
     },
   },

@@ -230,7 +230,8 @@ export const SCENES_P1: SceneDefinition[] = [
       resetCrashVfx(ctx.env.props.s2CrashVfx);
       ctx.env.props.s2StoreDoor.position.x = 4.2;
 
-      ctx.cam.cutTo(3.8, 2.1, 6.2, -1.2, 1.2, -2.5, 44);
+      // Dutch angle opens the intersection panic (Scene 2 action beat)
+      ctx.cam.cutTo(3.8, 2.1, 6.2, -1.2, 1.2, -2.5, 44, -0.13);
     },
     onUpdate(ctx, t, dt) {
       const lt = t - 42;
@@ -273,6 +274,7 @@ export const SCENES_P1: SceneDefinition[] = [
           ctx.env.props.s2Spark.intensity = Math.sin(lt * 35) > 0 ? 6.5 : 0.5;
         }
         ctx.cam.glideTo(2.8, 2.0, 5.0, -3.5, 1.1, -2.8, 44, 3.0);
+        ctx.cam.setRoll(lt > 3.7 ? -0.19 : -0.13);
       } else if (lt < 14) {
         z1.root.visible = true;
         ctx.env.props.s2Spark.intensity = Math.sin(lt * 20) > 0.4 ? 4.2 : 0;
@@ -281,12 +283,14 @@ export const SCENES_P1: SceneDefinition[] = [
         moveTowards(civ1, -3.4, -2.3, 'WALK', dt, step);
         setPose(z1, 'ZOMBIE_IDLE', 'zombie', civ1.root.position);
         ctx.cam.glideTo(-0.5, 1.75, 1.2, -3.6, 1.3, -2.3, 38, 2.8);
+        ctx.cam.setRoll(-0.1);
       } else if (lt < 21) {
         ctx.once('s2_growl', () => ctx.audio.growl(85));
         moveTowards(z1, -3.1, -2.3, 'ZOMBIE_RUN', dt, step);
         setPose(civ1, 'FALL', 'fear');
         setPose(nam, 'IDLE', 'fear', z1.root.position);
         ctx.cam.glideTo(0.2, 1.65, 2.4, -2.2, 1.2, -1.8, 40, 3.5);
+        ctx.cam.setRoll(-0.18);
       } else if (lt < 34) {
         if (lt < 25.5) {
           moveTowards(minh, 2.8, -6.2, 'RUN', dt, step);
@@ -308,6 +312,7 @@ export const SCENES_P1: SceneDefinition[] = [
           });
         }
         ctx.cam.glideTo(3.0, 1.9, -2.2, 5.5, 1.4, -6.5, 44, 3.2);
+        ctx.cam.setRoll(-0.13);
       } else {
         ctx.once('s2_alert', () => ctx.audio.phonePing());
         ctx.showPhoneAlert(
@@ -319,6 +324,7 @@ export const SCENES_P1: SceneDefinition[] = [
         setPose(nam, 'IDLE', 'fear', z1.root.position);
         setPose(z1, 'ZOMBIE_IDLE', 'zombie', minh.root.position);
         ctx.cam.glideTo(4.6, 1.6, -5.9, 5.3, 1.35, -7.2, 34, 3.5);
+        ctx.cam.setRoll(0);
       }
     },
   },
@@ -354,7 +360,8 @@ export const SCENES_P1: SceneDefinition[] = [
       if (ctx.cast.crowd2) place(ctx.cast.crowd2, 9, 8.2, -Math.PI / 2, 'RUN');
       ctx.env.props.s3LobbyLight.intensity = 4.8;
       ctx.env.props.s3ExitLight.intensity = 1.6;
-      ctx.cam.cutTo(0.2, 1.9, 8.2, 0, 1.2, 1.5, 44);
+      // Dutch tilt for the city collapse / alley attack (Scene 3 action beat)
+      ctx.cam.cutTo(0.2, 1.9, 8.2, 0, 1.2, 1.5, 44, 0.1);
     },
     onUpdate(ctx, t, dt) {
       const lt = t - 88;
@@ -367,12 +374,14 @@ export const SCENES_P1: SceneDefinition[] = [
         moveTowards(minh, -0.3, 1.2, 'RUN', dt, step);
         moveTowards(nam, 0.5, 1.4, 'RUN', dt, step);
         ctx.cam.glideTo(0.0, 1.75, 4.8, 0, 1.2, 0.5, 44, 3.2);
+        ctx.cam.setRoll(0.08);
       } else if (lt < 16) {
         ctx.once('s3_growl', () => ctx.audio.growl(80));
         moveTowards(z1, 0.3, 1.2, 'ZOMBIE_RUN', dt, step);
         setPose(nam, 'FALL', 'fear', z1.root.position);
         faceDirection(minh, z1.root.position.x, z1.root.position.z, dt);
         ctx.cam.glideTo(1.8, 1.4, 3.2, 0.1, 0.85, 1.2, 38, 4.0);
+        ctx.cam.setRoll(0.17);
       } else if (lt < 21) {
         ctx.once('s3_kick', () => {
           ctx.audio.doorSlam();
@@ -383,10 +392,12 @@ export const SCENES_P1: SceneDefinition[] = [
         setPose(z1, 'FALL', 'zombie');
         setPose(nam, 'CROUCH', 'fear');
         ctx.cam.glideTo(1.9, 1.5, 2.8, -0.3, 1.0, 1.2, 38, 4.5);
+        ctx.cam.setRoll(0.22);
       } else if (lt < 29) {
         moveTowards(minh, -0.3, -8.5, 'RUN', dt, step);
         moveTowards(nam, 0.8, -8.3, 'RUN', dt, step);
         ctx.cam.glideTo(1.2, 2.0, -5.0, -0.6, 1.3, -9.8, 44, 3.0);
+        ctx.cam.setRoll(0.11);
       } else if (lt < 44) {
         moveTowards(linh, -0.9, -9.6, 'WALK', dt, step);
         setPose(minh, 'IDLE', 'determined', linh.root.position);
@@ -394,6 +405,7 @@ export const SCENES_P1: SceneDefinition[] = [
         faceDirection(minh, linh.root.position.x, linh.root.position.z, dt);
         faceDirection(linh, minh.root.position.x, minh.root.position.z, dt);
         ctx.cam.glideTo(1.8, 1.65, -7.2, -0.6, 1.35, -9.6, 36, 3.0);
+        ctx.cam.setRoll(0);
       } else {
         ctx.once('s3_powerout', () => ctx.audio.doorSlam());
         ctx.env.props.s3LobbyLight.intensity = 0.25;
@@ -401,6 +413,7 @@ export const SCENES_P1: SceneDefinition[] = [
         setPose(minh, 'IDLE', 'fear', LOOK_S3_EXIT);
         setPose(linh, 'IDLE', 'determined', LOOK_S3_EXIT);
         ctx.cam.glideTo(-1.5, 1.6, -7.8, 2.2, 1.4, -12.5, 42, 3.0);
+        ctx.cam.setRoll(-0.09);
       }
     },
   },
@@ -504,7 +517,8 @@ export const SCENES_P1: SceneDefinition[] = [
       place(nam, 1.4, 4.8, Math.PI, 'WALK');
       place(z2, -4.6, -3.5, Math.PI / 2, 'ZOMBIE_IDLE');
       ctx.env.props.s5Tablet.visible = true;
-      ctx.cam.cutTo(2.8, 1.9, 6.8, -0.8, 1.1, -2.5, 44);
+      // Dutch angle for the parking-garage chase and gunshot (Scene 5 action beat)
+      ctx.cam.cutTo(2.8, 1.9, 6.8, -0.8, 1.1, -2.5, 44, -0.06);
     },
     onUpdate(ctx, t, dt) {
       const lt = t - 182;
@@ -517,6 +531,7 @@ export const SCENES_P1: SceneDefinition[] = [
         moveTowards(linh, 0.2, -0.3, 'WALK', dt, step);
         moveTowards(nam, 1.8, 1.2, 'WALK', dt, step);
         ctx.cam.glideTo(2.4, 1.75, 2.5, -0.6, 1.1, -2.0, 42, 2.8);
+        ctx.cam.setRoll(-0.05);
       } else if (lt < 27) {
         ctx.env.props.s5Tablet.visible = false;
         if (linh.props.tablet) linh.props.tablet.visible = true;
@@ -524,6 +539,7 @@ export const SCENES_P1: SceneDefinition[] = [
         setPose(minh, 'IDLE', 'determined', linh.root.position);
         setPose(hung, 'IDLE', 'determined', linh.root.position);
         ctx.cam.glideTo(1.2, 1.45, 1.0, 0.2, 1.15, -0.4, 34, 3.0);
+        ctx.cam.setRoll(0);
       } else if (lt < 39) {
         ctx.once('s5_roar', () => ctx.audio.growl(72));
         moveTowards(z2, -1.1, -0.2, 'ZOMBIE_RUN', dt, step);
@@ -533,6 +549,7 @@ export const SCENES_P1: SceneDefinition[] = [
         moveTowards(linh, 3.8, 5.5, 'RUN', dt, step);
         moveTowards(minh, -0.2, 1.2, 'WALK', dt, step);
         ctx.cam.glideTo(2.5, 1.6, 2.8, -1.0, 1.2, -0.2, 42, 3.5);
+        ctx.cam.setRoll(-0.14);
       } else if (lt < 52) {
         moveTowards(minh, 3.5, 5.2, 'RUN', dt, step);
         if (hung.props.pistol) hung.props.pistol.visible = true;
@@ -540,6 +557,7 @@ export const SCENES_P1: SceneDefinition[] = [
         setPose(hung, 'SHOOT', 'angry', z2.root.position);
         setPose(z2, 'ZOMBIE_RUN', 'zombie', hung.root.position);
         ctx.cam.glideTo(0.9, 1.5, 2.2, -1.1, 1.25, -0.3, 35, 3.8);
+        ctx.cam.setRoll(-0.21);
       } else {
         ctx.once('s5_shot', () => {
           ctx.audio.gunshot();
@@ -549,6 +567,7 @@ export const SCENES_P1: SceneDefinition[] = [
         if (lt > 53 && hung.props.muzzle) hung.props.muzzle.intensity = 0;
         setPose(z2, 'FALL', 'zombie');
         ctx.cam.glideTo(0.6, 1.45, 2.5, -1.1, 1.2, -0.3, 32, 3.0);
+        ctx.cam.setRoll(-0.16);
       }
     },
   },
