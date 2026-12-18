@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -22,20 +22,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Import film source
-        run: |
-          set -euo pipefail
-          URL=$(curl -fsSL https://tmpfiles.org/dl/wxArGlsJa96I/zona-src.tgz | grep -oE 'https://tmpfiles.org/dl/[^"]+zona-src.tgz' | head -1)
-          curl -fsSL -o /tmp/zona-src.tgz "$URL"
-          tar xzf /tmp/zona-src.tgz -C .
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "Import ZONA ZERO film source"
-            git pull --rebase origin main || true
-            git push origin main
-          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
